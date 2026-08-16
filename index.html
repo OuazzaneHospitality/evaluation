@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ouazzane Hospitality — Interactive Valuation</title>
+<style>
+:root{
+  --ink:#2B2523; --dark:#33302E; --dark2:#4A443F; --terra:#B85042; --terraL:#E2907B;
+  --sand:#EFEDE3; --sand2:#E2DFD0; --sage:#7D9471; --slate:#5B6670; --muted:#7A736E;
+  --green:#5C7F52; --red:#A63A2E; --line:#DDD8CC;
+  --serif:Cambria,"Bookman Old Style",Georgia,serif;
+  --sans:Calibri,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);background:#fff;font-size:15px;line-height:1.45}
+.wrap{display:grid;grid-template-columns:330px 1fr;min-height:100vh}
+
+/* ---------- sidebar ---------- */
+aside{background:var(--dark);color:var(--sand);padding:22px 20px 60px;position:sticky;top:0;height:100vh;overflow-y:auto}
+aside h1{font-family:var(--serif);font-size:21px;margin:0 0 2px;color:#fff;font-weight:700;line-height:1.15}
+aside .sub{font-size:11.5px;color:var(--muted);margin-bottom:16px}
+aside .grp{margin:16px 0 4px;font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--terraL);font-weight:700;
+  border-top:1px solid #4A443F;padding-top:12px}
+.ctl{margin:9px 0 11px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--sand2);margin-bottom:4px;gap:8px}
+.ctl label b{font-family:var(--serif);font-size:14px;color:#fff;font-weight:700;white-space:nowrap}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:3px;background:#5A534D;border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--terra);
+  cursor:pointer;border:2px solid var(--dark);box-shadow:0 0 0 1px var(--terra)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--terra);cursor:pointer;border:2px solid var(--dark)}
+.btnrow{display:flex;gap:8px;margin-top:18px}
+button{flex:1;background:var(--terra);color:#fff;border:0;border-radius:5px;padding:9px 10px;font-family:var(--sans);
+  font-size:12.5px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;border:1px solid #5A534D;color:var(--sand2)}
+button:hover{opacity:.9}
+
+/* ---------- main ---------- */
+main{padding:26px 34px 70px;max-width:1180px}
+h2{font-family:var(--serif);font-size:25px;margin:0 0 2px;font-weight:700}
+.lede{color:var(--slate);font-size:14px;margin:0 0 20px;max-width:820px}
+section{margin:0 0 26px}
+section > h3{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--terra);font-weight:700;margin:0 0 9px}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--sand);border-radius:8px;padding:14px 16px}
+.kpi .v{font-family:var(--serif);font-size:31px;font-weight:700;line-height:1.05}
+.kpi .l{font-size:12.5px;font-weight:700;margin-top:5px}
+.kpi .s{font-size:10.5px;color:var(--muted);margin-top:2px}
+.kpi.dk{background:var(--dark)} .kpi.dk .v{color:var(--terraL)} .kpi.dk .l{color:#fff} .kpi.dk .s{color:var(--sand2)}
+
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:12px}
+.chip{background:var(--sand2);border-radius:6px;padding:9px 11px}
+.chip .v{font-family:var(--serif);font-size:18px;font-weight:700}
+.chip .l{font-size:10.5px;color:var(--slate)}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.cols3{display:grid;grid-template-columns:1.15fr 1fr;gap:22px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td{padding:6px 2px;border-bottom:1px solid var(--line)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:700;border-top:1.5px solid var(--ink);border-bottom:0;padding-top:8px}
+tr.tot td.n{font-family:var(--serif);font-size:16px}
+tr.sub td{color:var(--muted);font-size:12px;border-bottom:0;padding-top:0}
+.note{font-size:11.5px;color:var(--muted);font-style:italic;margin-top:8px;line-height:1.4}
+.callout{background:var(--dark);color:var(--sand2);border-radius:8px;padding:14px 16px;font-size:12.5px;line-height:1.5}
+.callout b{color:var(--terraL)}
+
+/* heatmap */
+.hm{border-collapse:separate;border-spacing:3px;font-size:12.5px;width:100%}
+.hm th{font-size:11px;color:var(--muted);font-weight:700;padding:2px}
+.hm td{border:0;text-align:center;padding:9px 4px;border-radius:4px;font-variant-numeric:tabular-nums}
+.hm td.rowh{background:var(--sand2);font-weight:700;color:var(--ink)}
+.hm td.base{outline:2.5px solid var(--dark);outline-offset:-2px;font-weight:700}
+
+.bars .row{display:grid;grid-template-columns:210px 1fr 90px;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.bars .bar{height:19px;border-radius:3px}
+.bars .val{text-align:right;font-family:var(--serif);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+
+.ladder{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13px;margin-top:8px}
+.ladder .y{color:var(--sand2)} .ladder .d{text-align:right;font-weight:700;color:#9FBF8F;font-variant-numeric:tabular-nums}
+.ladder .cur{color:#fff} .ladder .cur.d{color:#fff}
+
+svg{display:block;width:100%;height:auto}
+.foot{border-top:1px solid var(--line);padding-top:14px;font-size:11.5px;color:var(--muted);line-height:1.55}
+.badge{display:inline-block;background:var(--sage);color:#fff;font-size:10px;font-weight:700;letter-spacing:.5px;
+  padding:3px 8px;border-radius:10px;vertical-align:middle;margin-left:8px}
+@media print{aside{display:none} .wrap{grid-template-columns:1fr} main{max-width:none;padding:0}}
+@media (max-width:1000px){.wrap{grid-template-columns:1fr}aside{position:static;height:auto}
+  .kpis{grid-template-columns:repeat(2,1fr)}.cols,.cols3{grid-template-columns:1fr}.strip{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside>
+  <h1>Ouazzane Hospitality</h1>
+  <div class="sub">Interactive valuation · 31 Aug 2026 · MAD</div>
+  <div id="controls"></div>
+  <div class="btnrow">
+    <button onclick="reset()">Reset to base</button>
+    <button class="ghost" onclick="window.print()">Print</button>
+  </div>
+</aside>
+
+<main>
+  <h2>Market valuation<span class="badge" id="chk">reconciles to the workbook</span></h2>
+  <p class="lede">Every figure below recomputes from the drivers on the left. The base case is the valuation as issued;
+  move a slider and the whole page follows, including the cross-checks, the sensitivity grid and the structure comparison.</p>
+
+  <section>
+    <h3>Headline</h3>
+    <div class="kpis" id="kpis"></div>
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <section class="cols3">
+    <div>
+      <h3>Development cost and the operating case</h3>
+      <table id="tCost"></table>
+    </div>
+    <div>
+      <h3>Discounted cash flow</h3>
+      <table id="tDcf"></table>
+      <div class="note" id="dcfNote"></div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Free cash flow by year (MAD million)</h3>
+    <div id="cfChart"></div>
+  </section>
+
+  <section class="cols">
+    <div>
+      <h3>Where the value comes from</h3>
+      <div class="bars" id="bridge"></div>
+      <div class="note">A decomposition of the equity value, not an addition to it. The residual already contains the land, the permits and the time saved.</div>
+    </div>
+    <div>
+      <h3>Cross-checks</h3>
+      <div class="bars" id="xchecks"></div>
+      <div class="note" id="xnote"></div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Sensitivity — equity value (MAD million), occupancy against rates</h3>
+    <table class="hm" id="heat"></table>
+    <div class="note" id="heatNote"></div>
+  </section>
+
+  <section class="cols3">
+    <div>
+      <h3>Structure — sell the appartements, or keep them?</h3>
+      <table id="tStruct"></table>
+      <div class="note" id="structNote"></div>
+    </div>
+    <div>
+      <h3>Upside on the guaranteed yield</h3>
+      <div class="callout">
+        <div style="font-weight:700;color:var(--terraL);margin-bottom:6px">The base case holds 6%</div>
+        <div style="margin-bottom:10px">Anything achieved below that is upside, not a change of assumption.</div>
+        <div class="ladder" id="ladder"></div>
+        <div style="margin-top:12px;font-size:11.5px;color:var(--sand2)" id="beYield"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h3>How much room for error</h3>
+    <div class="kpis" id="breakeven"></div>
+  </section>
+
+  <div class="foot">
+    <b>Basis.</b> Market value of 100% of the equity of Ouazzane Hospitality. Conditions precedent treated as work in progress
+    and assumed to complete. Two-stage discounting — the project rate while unbuilt, the stabilised WACC thereafter — with a stub
+    to 31 August 2026. Each duplex counts as one lettable key at a whole-unit rate; key-equivalents and beds are shown alongside
+    so per-key benchmarks read on a comparable basis.<br><br>
+    <b>Limitations.</b> Indicative financial analysis — not a RICS Red Book valuation, not an appraisal by a registered valuer,
+    and not investment, legal or tax advice. Development cost is KEF's market estimate, not a tendered price. No Moroccan hotel
+    capitalisation-rate series is published, so the exit yield is inferred. No ADR series is published for the
+    Tanger-Tétouan-Al Hoceima region. Legal statements are readings of the documents in the file; take Moroccan legal advice
+    before relying on them.<br><br>
+    Prepared by Claude (Anthropic) at the instruction of KEF. This page carries the same model as the accompanying workbook and
+    reproduces it to the dirham.
+  </div>
+</main>
+</div>
+
+<script>
+/* ===== MODEL ===== */
+/* Ouazzane Hospitality — valuation model, ported from the workbook.
+   Deterministic. Given the inputs object it reproduces model2.xlsx to the dirham. */
+function runModel(I) {
+  const Y0 = 2026, Y1 = 2038;
+  const years = [];
+  for (let y = Y0; y <= Y1; y++) years.push(y);
+  const n = years.length;
+  const firstCon = I.firstCon, conPer = I.conPer, firstOp = firstCon + conPer;
+
+  // ---------- capex ----------
+  const cxBuild = I.cxHotel + I.cxRes;
+  const cxCtg = cxBuild * I.ctgPct;
+  const capexTot = cxBuild + I.cxPro + cxCtg;
+  const primeBase = cxBuild + I.cxPro;
+  const primeAmt = primeBase * I.primeRate;
+
+  // ---------- land ----------
+  const land1 = I.dexa * (1 + I.lidx);
+  const land2 = (I.dexa / I.site1) * I.site2 * (1 + I.lidx) * (1 - I.ldisc);
+  const land = land1 + land2;
+
+  // ---------- cost of capital ----------
+  const ke = I.rf + I.beta * I.erp + I.sap;
+  const waccS = ke * (1 - I.gear) + I.kd * (1 - I.is) * I.gear;
+  const waccP = waccS + I.devp;
+
+  const ancTot = I.fb + I.spa + I.mice + I.leis + I.oth;
+  const undTot = I.payroll + I.util + I.mktg + I.ag + I.rm + I.ins;
+
+  const T = years.map(() => ({}));
+  let lossCF = 0, prevWC = null;
+
+  years.forEach((y, i) => {
+    const t = T[i];
+    t.year = y;
+    t.op = Math.max(0, y - firstOp + 1);
+    t.occ = t.op === 0 ? 0 : (t.op === 1 ? I.occ1 : (t.op === 2 ? I.occ2 : I.occ3));
+    t.idx = Math.pow(1 + I.esc, y - Y0);
+    t.cidx = Math.pow(1 + I.cinf, y - Y0);
+
+    const perNight = I.nCh * I.adrCh + I.nSu * I.adrSu + I.nAp * I.adrAp;
+    t.rooms = perNight * t.idx * 365 * t.occ;
+    t.apRooms = I.nAp * I.adrAp * t.idx * 365 * t.occ;
+    t.anc = t.rooms * ancTot;
+    t.rev = t.rooms + t.anc;
+    const fbRev = t.rooms * I.fb;
+    const othAnc = t.anc - fbRev;
+
+    t.dept = -(fbRev * I.fbcos + t.rooms * I.dist + othAnc * I.direct);
+    t.goi = t.rev + t.dept;
+    t.und = -(t.rev * undTot) - (t.op === 0 ? 0 : I.proptax * t.cidx);
+    t.gop = t.goi + t.und;
+    t.fees = -(t.rev * I.opBase) - Math.max(0, t.gop) * I.opInc;
+    t.eb0 = t.gop + t.fees;
+    t.ffe = -t.rev * I.ffe;
+    t.eba = t.eb0 + t.ffe;
+    t.kef = (y >= firstCon) ? -capexTot * I.kefRate : 0;
+    t.eb = t.eba + t.kef;
+
+    const depBase = (cxBuild * I.bldSh + I.cxPro + cxCtg * I.bldSh);
+    const depEq = (cxBuild * (1 - I.bldSh) + cxCtg * (1 - I.bldSh));
+    t.depB = t.op === 0 ? 0 : -depBase / I.depBLife;
+    t.depE = (t.op === 0 || t.op > I.depELife) ? 0 : -depEq / I.depELife;
+    t.dep = t.depB + t.depE;
+
+    t.taxEbit = t.eb0 + t.kef + t.dep;
+    t.fxEx = (t.op > 0 && t.op <= I.fxYr) ? I.fxSh : 0;
+    t.lossBF = lossCF;
+    const base = Math.max(0, t.taxEbit) * (1 - t.fxEx);
+    t.taxable = Math.max(0, base - t.lossBF);
+    lossCF = Math.max(0, t.lossBF - base) + Math.max(0, -t.taxEbit);
+    t.lossCF = lossCF;
+    t.tax = t.op === 0 ? 0 : Math.min(-t.taxable * I.is, -t.rev * I.cm);
+
+    t.capex = -(y === firstCon ? capexTot * I.cxY1 : (y === firstCon + 1 ? capexTot * I.cxY2 : 0));
+    t.prime = (y === firstCon + 1) ? primeAmt * I.primeP1 : (t.op === 1 ? primeAmt * I.primeP2 : 0);
+    t.vat = (y === firstCon ? primeBase * I.vatSave * I.cxY1
+           : (y === firstCon + 1 ? primeBase * I.vatSave * I.cxY2 : 0));
+    t.wcBal = t.rev * I.wc;
+    t.dwc = (prevWC === null) ? -t.wcBal : -(t.wcBal - prevWC);
+    prevWC = t.wcBal;
+
+    t.fcff = t.eb + t.tax + t.capex + t.prime + t.vat + t.dwc;
+    t.opfcf = t.eb + t.tax + t.dwc;
+    t.rate = (y <= firstCon + conPer - 1) ? waccP : waccS;
+  });
+
+  // ---------- discounting: stub then cumulative ----------
+  const stub = 1 / Math.pow(1 + waccP, 4 / 12);
+  T.forEach((t, i) => { t.df = (i === 0) ? stub : T[i - 1].df / (1 + t.rate); });
+  T.forEach(t => { t.pv = t.fcff * t.df; });
+
+  const last = T[n - 1];
+  const tvGross = last.eb * (1 + I.g) / I.cap;
+  const tvSC = -tvGross * I.sc;
+  const tvWC = -last.wcBal;
+  const tvNet = tvGross + tvSC + tvWC;
+  const tvPV = tvNet * last.df;
+
+  const pvExp = T.reduce((a, t) => a + t.pv, 0);
+  const ev = pvExp + tvPV;
+  const eq = ev - I.netDebt;
+
+  // IRR from the first construction year, exit proceeds in the final year
+  const flows = T.filter(t => t.year >= firstCon).map((t, k, arr) =>
+    t.fcff + (k === arr.length - 1 ? tvNet : 0));
+  const irr = solveIRR(flows);
+
+  // ---------- reference figures ----------
+  const iStab = years.indexOf(firstOp + 2);
+  const stabEBA = T[iStab].eba;
+  const stabEB = T[iStab].eb;
+  const pvCapex = -T.reduce((a, t) => a + t.capex * t.df, 0);
+  const pvPrime = T.reduce((a, t) => a + t.prime * t.df, 0);
+  const pvVat = T.reduce((a, t) => a + t.vat * t.df, 0);
+  const pvSubs = pvPrime + pvVat;
+  const pvKef = T.reduce((a, t) => a + t.kef * t.df, 0) + last.kef / I.cap * last.df;
+  const yoc = stabEBA / capexTot;
+
+  // cross-check 1 — direct capitalisation
+  const gav = stabEBA / I.cap;
+  const nav = gav * (1 - I.sc);
+  const cc1 = nav * T[iStab].df - pvCapex + pvSubs + pvKef;
+
+  // cross-check 2 — developer's bid test
+  const i28 = years.indexOf(firstCon + conPer - 1);
+  const df28 = T[i28].df, df27 = T[years.indexOf(firstCon)].df;
+  const pvOp = T.filter(t => t.year >= firstOp).reduce((a, t) => a + t.opfcf * t.df, 0) + tvPV;
+  const gdv28 = pvOp / df28;
+  const primeDisc = primeAmt * I.primeP1 + primeAmt * I.primeP2 / (1 + waccS);
+  const kefCon = (T[years.indexOf(firstCon)].kef * df27 + T[i28].kef * df28) / df28;
+  const cc2 = (gdv28 - capexTot * (1 + I.devProf) + primeDisc + kefCon) * df28;
+
+  // cross-check 3 — value per key
+  const keys = I.nCh + I.nSu + I.nAp;
+  const cc3 = (pk) => pk * keys * df28 - pvCapex + pvSubs + pvKef;
+
+  // decomposition
+  const conv = pvSubs;
+  const ent = eq - land - conv;
+
+  // sensitivity calibration
+  const aRatio = I.fb * I.fbcos + I.dist + (ancTot - I.fb) * I.direct;
+  const coef = ((1 + ancTot) * (1 - undTot) - aRatio) * (1 - I.opInc) - (1 + ancTot) * (I.opBase + I.ffe);
+  const fix = -I.proptax * Math.pow(1 + I.cinf, iStab) * (1 - I.opInc);
+  const K = (eq + pvCapex - pvSubs - pvKef) / stabEBA;
+  const Ktv = tvPV / stabEBA;
+  const Kop = K - Ktv;
+  const perNight = I.nCh * I.adrCh + I.nSu * I.adrSu + I.nAp * I.adrAp;
+  const idxStab = Math.pow(1 + I.esc, iStab);
+
+  const ebitdaAt = (occ, mult) => perNight * mult * idxStab * 365 * occ * coef + fix;
+  const equityAt = (occ, mult) => K * ebitdaAt(occ, mult) - pvCapex + pvSubs + pvKef;
+  const equityAtCapCost = (cap, cost) => {
+    const scale = cost / capexTot;
+    return Kop * stabEBA + Ktv * (I.cap / cap) * stabEBA
+         + (-pvCapex + pvSubs + pvKef) * scale;
+  };
+
+  // break-even
+  const reqEBA = (0 + pvCapex - pvSubs - pvKef) / K;
+  const reqRooms = (reqEBA - fix) / coef;
+  const beOcc = reqRooms / (perNight * idxStab * 365);
+  const beRate = reqRooms / (perNight * idxStab * 365 * I.occ3);
+  const absorb = 1 - reqEBA / stabEBA;
+
+  // ---------- scenario B ----------
+  const gdvB = I.nAp * I.bArea * I.bPsm;
+  const netB = gdvB * (1 - I.bSc);
+  const i29 = years.indexOf(firstOp);
+  const pvProceeds = netB * (I.bP1 * df28 + I.bP2 * T[i29].df);
+  const oblB = (y) => gdvB * y / waccS * df28;
+  const lostRev = I.nAp * I.adrAp * idxStab * I.bNights * I.occ3;
+  const pvLost = lostRev * coef * K;
+  const scenB = (y) => eq + pvProceeds - oblB(y) - pvLost;
+  const beYield = (pvProceeds - pvLost) * waccS / (gdvB * df28);
+  const pvApStream = T[iStab].apRooms * coef * K;
+  const outright = eq + pvProceeds - pvApStream;
+
+  // ---------- capacity ----------
+  const beds = I.nCh * I.bedCh + I.nSu * I.bedSu + I.nAp * I.bedAp;
+  const keyEq = I.nCh + I.nSu + I.nAp * I.keqFactor;
+
+  return {
+    years, T, capexTot, cxBuild, cxCtg, primeBase, primeAmt, land, land1, land2,
+    ke, waccS, waccP, stub, ancTot, undTot,
+    tvGross, tvNet, tvPV, pvExp, ev, eq, irr,
+    stabEBA, stabEB, pvCapex, pvPrime, pvVat, pvSubs, pvKef, yoc, spread: yoc - I.cap,
+    gav, cc1, cc2, cc3, gdv28, conv, ent, keys, beds, keyEq,
+    coef, fix, K, Ktv, Kop, ebitdaAt, equityAt, equityAtCapCost,
+    reqEBA, beOcc, beRate, absorb,
+    gdvB, netB, pvProceeds, oblB, pvLost, scenB, beYield, outright,
+    stabRev: T[iStab].rev, stabGop: T[iStab].gop, iStab
+  };
+}
+
+function solveIRR(flows) {
+  let lo = -0.9, hi = 5.0;
+  const npv = (r) => flows.reduce((a, f, i) => a + f / Math.pow(1 + r, i), 0);
+  if (npv(lo) * npv(hi) > 0) return NaN;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (npv(lo) * npv(mid) <= 0) hi = mid; else lo = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+const BASE = {
+  firstCon: 2027, conPer: 2,
+  nCh: 65, nSu: 4, nAp: 26,
+  shon20: 6594, shonCh: 600, shonAp: 600, keys20: 67,
+  site1: 7033, site2: 5183, cos: 1.1,
+  adrCh: 1000, adrSu: 1400, adrAp: 2000, esc: 0.02,
+  occ1: 0.45, occ2: 0.50, occ3: 0.55,
+  fb: 0.32, spa: 0.08, mice: 0.06, leis: 0.05, oth: 0.04,
+  fbcos: 0.30, dist: 0.12, direct: 0.27,
+  payroll: 0.26, util: 0.06, mktg: 0.04, ag: 0.04, rm: 0.03, ins: 0.01,
+  proptax: 400000, cinf: 0.02,
+  opBase: 0.025, opInc: 0.09, kefRate: 0.015, ffe: 0.04,
+  cxHotel: 50000000, cxRes: 14040000, cxPro: 2500000, ctgPct: 0.05,
+  bldSh: 0.71, cxY1: 0.45, cxY2: 0.55,
+  primeRate: 0.28, primeP1: 0.30, primeP2: 0.70, vatSave: 0.06,
+  dexa: 3868150, lidx: 0.20, ldisc: 0.35,
+  is: 0.20, cm: 0.0025, fxSh: 0.45, fxYr: 5, depBLife: 25, depELife: 10,
+  rf: 0.033, erp: 0.070, beta: 1.15, sap: 0.025, kd: 0.0575, gear: 0.50, devp: 0.0275,
+  cap: 0.085, g: 0.02, sc: 0.02, devProf: 0.175, wc: -0.03, netDebt: 0,
+  bPsm: 14000, bArea: 100, bSc: 0.06, bYield: 0.06, bNights: 50, bP1: 0.40, bP2: 0.60,
+  bedCh: 2, bedSu: 3, bedAp: 4, keqFactor: 2
+};
+
+
+
+/* ===== CONTROLS ===== */
+const CTRLS=[
+ ["Programme",[
+  ["nCh","Chambres",30,90,1,v=>v],
+  ["nSu","Suites",0,12,1,v=>v],
+  ["nAp","Appartements duplex",0,50,1,v=>v]]],
+ ["Rates (MAD / night)",[
+  ["adrCh","Chambre",500,1800,25,v=>fmt(v)],
+  ["adrSu","Suite",800,2600,50,v=>fmt(v)],
+  ["adrAp","Appartement duplex",1000,3600,50,v=>fmt(v)]]],
+ ["Occupancy",[
+  ["occ1","Year 1",0.20,0.75,0.01,pc],
+  ["occ2","Year 2",0.20,0.80,0.01,pc],
+  ["occ3","Year 3 onwards",0.25,0.85,0.01,pc]]],
+ ["Development cost (MAD)",[
+  ["cxHotel","Hôtel, all-in",30e6,90e6,1e6,mm],
+  ["cxRes","Résidence RIPT, all-in",6e6,30e6,0.5e6,mm],
+  ["cxPro","Études & professional",0,8e6,0.25e6,mm],
+  ["ctgPct","Contingency",0,0.20,0.01,pc]]],
+ ["Capital and exit",[
+  ["cap","Exit yield",0.06,0.13,0.0025,pc2],
+  ["erp","Equity risk premium",0.04,0.11,0.0025,pc2],
+  ["kd","Cost of debt",0.03,0.10,0.0025,pc2],
+  ["gear","Gearing",0,0.75,0.05,pc],
+  ["devp","Development risk premium",0,0.06,0.0025,pc2]]],
+ ["Convention",[
+  ["primeRate","Investment premium rate",0,0.35,0.01,pc]]],
+ ["Scenario B — RIPT",[
+  ["bPsm","Sale price per m²",8000,26000,500,fmt],
+  ["bArea","Average area (m²)",50,160,5,v=>v],
+  ["bYield","Guaranteed net yield",0.02,0.09,0.0025,pc2],
+  ["bNights","Owner-nights per year",0,120,5,v=>v]]]
+];
+let I={...BASE};
+function fmt(v){return Math.round(v).toLocaleString("en-US")}
+function mm(v){return (v/1e6).toFixed(2).replace(/\.00$/,"")+"m"}
+function pc(v){return (v*100).toFixed(1)+"%"}
+function pc2(v){return (v*100).toFixed(2)+"%"}
+function M(v){const s=v<0?"(":"",e=v<0?")":"";return s+(Math.abs(v)/1e6).toFixed(1)+e}
+function M1(v){return (v/1e6).toFixed(1)}
+
+function buildControls(){
+  const c=document.getElementById("controls");
+  c.innerHTML=CTRLS.map(([grp,items])=>
+    `<div class="grp">${grp}</div>`+items.map(([k,lab,mn,mx,st])=>
+      `<div class="ctl"><label>${lab}<b id="lbl_${k}"></b></label>
+       <input type="range" id="in_${k}" min="${mn}" max="${mx}" step="${st}" value="${I[k]}"></div>`).join("")
+  ).join("");
+  CTRLS.flatMap(g=>g[1]).forEach(([k,,,,,f])=>{
+    const el=document.getElementById("in_"+k);
+    el.addEventListener("input",()=>{I[k]=parseFloat(el.value);render()});
+  });
+}
+function syncLabels(){
+  CTRLS.flatMap(g=>g[1]).forEach(([k,,,,,f])=>{
+    document.getElementById("lbl_"+k).textContent=f(I[k]);
+    document.getElementById("in_"+k).value=I[k];
+  });
+}
+function reset(){I={...BASE};render()}
+
+/* ===== RENDER ===== */
+function render(){
+  syncLabels();
+  const r=runModel(I);
+  const shon=I.shon20+I.shonCh+I.shonAp;
+
+  document.getElementById("kpis").innerHTML=[
+    ["dk",M(r.eq),"MMAD equity value","discounted cash flow"],
+    ["",pc(r.irr),"project IRR","unlevered, including exit"],
+    ["",pc(r.yoc),"yield on cost","stabilised, on development cost"],
+    ["",(r.spread>=0?"+":"")+(r.spread*100).toFixed(1)+"pp","development spread","yield on cost less exit yield"]
+  ].map(([cls,v,l,s])=>`<div class="kpi ${cls}"><div class="v" style="color:${cls?"":(v.startsWith("(")?"var(--red)":"var(--terra)")}">${v}</div>
+    <div class="l">${l}</div><div class="s">${s}</div></div>`).join("");
+
+  document.getElementById("strip").innerHTML=[
+    [r.keys,"lettable keys"],[r.beds,"beds"],[r.keyEq,"key-equivalents"],
+    [fmt(shon)+" m²","total SHON"],[M(r.capexTot),"MMAD to build"],[M(r.gav),"MMAD once built"]
+  ].map(([v,l])=>`<div class="chip"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  const row=(l,v,cls="")=>`<tr class="${cls}"><td>${l}</td><td class="n">${v}</td></tr>`;
+  document.getElementById("tCost").innerHTML=
+    row("Hôtel — "+I.nCh+" chambres + "+I.nSu+" suites, all-in",M(I.cxHotel))+
+    row("Résidence RIPT — "+I.nAp+" appartements, all-in",M(I.cxRes))+
+    row("Études, autorisations, legal & professional",M(I.cxPro))+
+    row("Contingency at "+pc(I.ctgPct),M(r.cxCtg))+
+    row("<b>Total development cost</b>","<b>"+M(r.capexTot)+"</b>","tot")+
+    row("Cost per lettable key",fmt(r.capexTot/r.keys))+
+    row("Build cost per m² SHON",fmt(r.cxBuild/shon))+
+    row("Investment premium at "+pc(I.primeRate),M(r.primeAmt))+
+    row("Stabilised revenue (year 3)",M(r.stabRev))+
+    row("Stabilised GOP",M(r.stabGop))+
+    row("<b>Stabilised asset EBITDA</b>","<b>"+M(r.stabEBA)+"</b>","tot")+
+    row("Asset EBITDA margin",pc(r.stabEBA/r.stabRev));
+
+  document.getElementById("tDcf").innerHTML=
+    row("PV of explicit-period cash flow",M(r.pvExp))+
+    row("PV of the terminal value",M(r.tvPV))+
+    row("<b>Enterprise value</b>","<b>"+M(r.ev)+"</b>","tot")+
+    row("Less net debt",M(-I.netDebt))+
+    row("<b>Equity value</b>","<b>"+M(r.eq)+"</b>","tot")+
+    row("Cost of equity",pc(r.ke))+
+    row("Stabilised WACC",pc(r.waccS))+
+    row("Project discount rate",pc(r.waccP))+
+    row("Terminal value as % of enterprise value",r.ev>0?pc(r.tvPV/r.ev):"n/m");
+  document.getElementById("dcfNote").textContent=
+    "MAD million. Two-stage discounting: "+pc(r.waccP)+" during construction, "+pc(r.waccS)+" once trading.";
+
+  // cash flow chart
+  drawCF(r);
+
+  // bridge
+  const bmax=Math.max(r.land,r.conv,Math.abs(r.ent),Math.abs(r.eq));
+  document.getElementById("bridge").innerHTML=[
+    ["Raw land, no consent",r.land,"var(--sage)"],
+    ["Convention — premium and VAT",r.conv,"var(--terra)"],
+    ["Entitlement premium and development margin",r.ent,r.ent<0?"var(--red)":"var(--terra)"],
+    ["Equity value",r.eq,"var(--dark)"]
+  ].map(([l,v,c],i)=>`<div class="row"><div>${i===3?"<b>"+l+"</b>":l}</div>
+    <div><div class="bar" style="width:${Math.max(2,Math.abs(v)/bmax*100)}%;background:${c}"></div></div>
+    <div class="val" style="color:${v<0?"var(--red)":c}">${(v>=0?"+":"")+M(v)}</div></div>`).join("");
+
+  // cross-checks
+  const cc3=r.cc3(1100000);
+  const avg=(r.eq+r.cc1+cc3)/3;
+  const items=[["Discounted cash flow",r.eq],["Direct capitalisation",r.cc1],["Value per key (1.1m)",cc3],
+               ["Average of the three",avg],["Developer's bid test",r.cc2]];
+  const xmax=Math.max(...items.map(x=>Math.abs(x[1])),1);
+  document.getElementById("xchecks").innerHTML=items.map(([l,v],i)=>
+    `<div class="row"><div>${i===3?"<b>"+l+"</b>":l}</div>
+     <div><div class="bar" style="width:${Math.max(2,Math.abs(v)/xmax*100)}%;background:${v<0?"var(--red)":(i===3?"var(--dark)":"var(--terra)")}"></div></div>
+     <div class="val" style="color:${v<0?"var(--red)":"var(--ink)"}">${M(v)}</div></div>`).join("");
+  document.getElementById("xnote").textContent=
+    "MAD million. Per lettable key the completed asset is "+fmt(r.gav/r.keys)+" MAD; per key-equivalent "+
+    fmt(r.gav/r.keyEq)+"; per bed "+fmt(r.gav/r.beds)+". The bid test is reported separately — it asks a different question.";
+
+  // heatmap
+  const occs=[0.40,0.45,0.50,0.55,0.60,0.65], mults=[0.8,0.9,1.0,1.1,1.2];
+  let vals=occs.map(o=>mults.map(m=>r.equityAt(o,m)));
+  const flat=vals.flat(), lo=Math.min(...flat), hi=Math.max(...flat);
+  let h="<tr><th></th>"+mults.map(m=>`<th>${Math.round(m*100)}% of rates</th>`).join("")+"</tr>";
+  vals.forEach((rowv,i)=>{
+    h+=`<tr><td class="rowh">${Math.round(occs[i]*100)}%</td>`+rowv.map((v,j)=>{
+      const t=(v-lo)/((hi-lo)||1);
+      const bg=v>=0?`rgba(125,148,113,${0.12+t*0.62})`:`rgba(184,80,66,${0.15+(1-t)*0.5})`;
+      const isBase=Math.abs(occs[i]-I.occ3)<1e-9&&j===2;
+      return `<td class="${isBase?"base":""}" style="background:${bg}">${M1(v)}</td>`;
+    }).join("")+"</tr>";
+  });
+  document.getElementById("heat").innerHTML=h;
+  document.getElementById("heatNote").textContent=
+    "The outlined cell is the current stabilised occupancy at the rates on the left. Regional occupancy runs at 48% and national 51%.";
+
+  // structure
+  const keep=r.eq, base6=r.scenB(I.bYield), out=r.outright;
+  document.getElementById("tStruct").innerHTML=
+    `<tr><td><b>A</b> &nbsp;Keep them in the hotel</td><td class="n">${M(keep)}</td><td class="n" style="color:var(--muted)">—</td></tr>
+     <tr><td><b>B</b> &nbsp;RIPT leaseback at ${pc(I.bYield)}</td><td class="n"><b>${M(base6)}</b></td>
+         <td class="n" style="color:${base6>=keep?"var(--green)":"var(--red)"}">${(base6-keep>=0?"+":"")+M(base6-keep)}</td></tr>
+     <tr><td><b>C</b> &nbsp;Outright sale, no leaseback</td><td class="n">${M(out)}</td>
+         <td class="n" style="color:var(--red)">${M(out-keep)}</td></tr>
+     <tr class="sub"><td colspan="3">MAD million. Gross development value of the appartements ${M(r.gdvB)} MMAD
+       (${I.nAp} × ${I.bArea} m² × ${fmt(I.bPsm)} MAD/m²).</td></tr>`;
+  document.getElementById("structNote").textContent=
+    "Route C is the one to avoid: whatever is decided, the hotel must keep operating the units. At "+pc(I.bYield)+
+    " the sale releases about "+M(r.pvProceeds)+" MMAD of present-value cash during construction.";
+
+  const ladder=[0.03,0.04,0.045,0.05,0.06].map(y=>{
+    const d=r.scenB(y)-keep, cur=Math.abs(y-I.bYield)<1e-9;
+    return `<div class="y ${cur?"cur":""}">${(y*100).toFixed(1)}%</div>
+            <div class="d ${cur?"cur":""}">${(d>=0?"+":"")+M(d)} MMAD</div>`;
+  }).join("");
+  document.getElementById("ladder").innerHTML=ladder;
+  document.getElementById("beYield").textContent="Break-even guaranteed yield "+pc2(r.beYield)+
+    " — below it, selling adds value.";
+
+  // break-even
+  document.getElementById("breakeven").innerHTML=[
+    [(r.absorb*100).toFixed(0)+"%","fall in stabilised EBITDA","the value could absorb before reaching zero"],
+    [pc(r.beOcc),"break-even occupancy","against "+pc(I.occ3)+" assumed and 48% across the region"],
+    [pc(r.beRate),"of the current rates","the break-even rate level at "+pc(I.occ3)+" occupancy"],
+    [M(r.land),"MMAD raw land value","the floor if nothing is built"]
+  ].map(([v,l,s])=>`<div class="kpi"><div class="v" style="color:${r.absorb>0?"var(--sage)":"var(--red)"}">${v}</div>
+    <div class="l">${l}</div><div class="s">${s}</div></div>`).join("");
+}
+
+function drawCF(r){
+  const W=1100,H=210,pad={l:52,r:12,t:10,b:26};
+  const d=r.T.filter(t=>t.year>=I.firstCon);
+  const vals=d.map(t=>t.fcff/1e6);
+  const mx=Math.max(...vals,0), mn=Math.min(...vals,0);
+  const span=(mx-mn)||1;
+  const bw=(W-pad.l-pad.r)/d.length;
+  const y0=pad.t+(mx/span)*(H-pad.t-pad.b);
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:210px">`;
+  for(let k=0;k<=4;k++){
+    const yy=pad.t+k*(H-pad.t-pad.b)/4;
+    const v=mx-k*span/4;
+    s+=`<line x1="${pad.l}" y1="${yy}" x2="${W-pad.r}" y2="${yy}" stroke="#E2DFD0" stroke-width="1"/>`;
+    s+=`<text x="${pad.l-8}" y="${yy+4}" font-size="11" fill="#7A736E" text-anchor="end" font-family="Calibri,sans-serif">${v.toFixed(0)}</text>`;
+  }
+  d.forEach((t,i)=>{
+    const v=t.fcff/1e6;
+    const x=pad.l+i*bw+bw*0.16, w=bw*0.68;
+    const hgt=Math.abs(v)/span*(H-pad.t-pad.b);
+    const yy=v>=0?y0-hgt:y0;
+    s+=`<rect x="${x}" y="${yy}" width="${w}" height="${Math.max(hgt,0.6)}" fill="${v>=0?"#B85042":"#A63A2E"}" rx="2"/>`;
+    s+=`<text x="${x+w/2}" y="${H-8}" font-size="11" fill="#2B2523" text-anchor="middle" font-family="Calibri,sans-serif">${t.year}</text>`;
+  });
+  s+=`<line x1="${pad.l}" y1="${y0}" x2="${W-pad.r}" y2="${y0}" stroke="#33302E" stroke-width="1.2"/></svg>`;
+  document.getElementById("cfChart").innerHTML=s;
+}
+
+/* validation badge — the base case must reproduce the workbook */
+function validate(){
+  const r=runModel({...BASE});
+  const t=[[r.eq,50216253],[r.capexTot,69742000],[r.stabEBA,11447399],[r.cc1,27315145],[r.cc2,40497338]];
+  const ok=t.every(([a,b])=>Math.abs(a-b)<2);
+  const el=document.getElementById("chk");
+  el.textContent=ok?"reconciles to the workbook":"CHECK FAILED";
+  el.style.background=ok?"var(--sage)":"var(--red)";
+}
+buildControls();render();validate();
+</script>
+</body>
+</html>
